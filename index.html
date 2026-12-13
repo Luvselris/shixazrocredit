@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
+  <title id="pageTitle">shixazro</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --navy-deep: #1e2756;
+      --royal-indigo: #393c8a;
+      --ice-cyan: #58b4e3;
+      --gold-accent: #e5b354;
+      --cream-bg: #f6f8ff;
+      --card-border: #b8c6f2;
+      --text-main: #1c2448;
+      --text-sub: #4b5a8a;
+      --card-shadow: 0 12px 30px rgba(30, 39, 86, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Kanit', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(88, 180, 227, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(57, 60, 138, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(229, 179, 84, 0.16) 0%, transparent 50%),
+        linear-gradient(165deg, #f8faff 0%, #e7efff 52%, #dce7fc 100%);
+      color: var(--text-main);
+      padding: 18px 14px 70px;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ลูกเล่นลอยไปมาอิงโทนสีน้ำเงิน-ม่วง-ทองจากภาพ */
+    .floating-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .floating-flake {
+      position: absolute;
+      top: -40px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(88, 180, 227, 0.75), 0 2px 6px rgba(57, 60, 138, 0.16);
+      animation: driftDown linear infinite;
+      will-change: transform;
+    }
+
+    .floating-gem {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      width: 14px;
+      height: 14px;
+      transform: rotate(45deg);
+      border-radius: 3px;
+      opacity: 0.42;
+      animation: gemFloat 6s ease-in-out infinite;
+    }
+
+    .floating-gem.indigo {
+      background: var(--royal-indigo);
+      top: 15%;
+      left: 6%;
+    }
+
+    .floating-gem.cyan {
+      background: var(--ice-cyan);
+      top: 40%;
+      right: 6%;
+      animation-delay: 1.5s;
+    }
+
+    .floating-gem.gold {
+      background: var(--gold-accent);
+      bottom: 22%;
+      left: 7%;
+      animation-delay: 3s;
+    }
+
+    @keyframes driftDown {
+      0% {
+        transform: translateY(-20px) translateX(0);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.9;
+      }
+      50% {
+        transform: translateY(52vh) translateX(18px);
+      }
+      88% {
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(108vh) translateX(-14px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes gemFloat {
+      0%, 100% { transform: translateY(0) rotate(45deg); }
+      50% { transform: translateY(-10px) rotate(60deg); }
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 450px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* แถบด้านบน: สลับหน้า home / credit + ปุ่มเพลง */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .main-page-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--card-border);
+      border-radius: 999px;
+      padding: 4px;
+      box-shadow: 0 4px 12px rgba(30, 39, 86, 0.08);
+    }
+
+    .main-page-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .main-page-btn.active {
+      background: linear-gradient(135deg, var(--royal-indigo), var(--navy-deep));
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(30, 39, 86, 0.24);
+    }
+
+    .music-pill {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--card-border);
+      color: var(--royal-indigo);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(30, 39, 86, 0.1);
+      transition: transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .music-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* การ์ดหลักของแต่ละหน้า */
+    .main-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid var(--card-border);
+      border-radius: 28px;
+      padding: 16px 16px 24px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeView 0.18s ease;
+    }
+
+    @keyframes fadeView {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 0. แบนเนอร์ */
+    .banner-box {
+      width: 100%;
+      height: 152px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #dfe7fb;
+      border: 1.5px solid var(--card-border);
+    }
+
+    .banner-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* กรอบช่องโปรไฟล์ร้าน */
+    .profile-frame-card {
+      margin-top: -46px;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f8ff 100%);
+      border: 1.5px solid var(--card-border);
+      border-radius: 22px;
+      padding: 12px 14px 14px;
+      box-shadow: 0 8px 20px rgba(30, 39, 86, 0.1);
+    }
+
+    /* 1. โปรไฟล์ + ชื่อร้าน */
+    .profile-header {
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    .avatar-ring {
+      width: 94px;
+      height: 94px;
+      margin: 0 auto;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--royal-indigo), var(--gold-accent), var(--ice-cyan));
+      box-shadow: 0 8px 20px rgba(30, 39, 86, 0.24);
+    }
+
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ffffff;
+      display: block;
+      background: #ffffff;
+    }
+
+    .shop-title {
+      margin-top: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy-deep);
+      letter-spacing: 0.2px;
+    }
+
+    /* 2. ไบโอ */
+    .bio-box {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #f4f7ff, #eef8ff);
+      border: 1.5px solid #c6d4f5;
+      border-radius: 18px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-main);
+      text-align: center;
+      white-space: pre-line;
+    }
+
+    /* 3. ช่องทางการติดต่อ (สูงสุด 3 ลิงก์) */
+    .contact-section {
+      margin-top: 16px;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--royal-indigo);
+      margin-bottom: 8px;
+      padding-left: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .section-label-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-label-title::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--gold-accent);
+      transform: rotate(45deg);
+      display: inline-block;
+    }
+
+    .contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .contact-link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      background: #ffffff;
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 11px 15px;
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 3px 10px rgba(30, 39, 86, 0.05);
+      transition: all 0.14s ease;
+    }
+
+    .contact-link-btn:hover {
+      border-color: var(--royal-indigo);
+      background: #f5f8ff;
+    }
+
+    .contact-link-btn:active {
+      transform: scale(0.98);
+    }
+
+    .contact-arrow {
+      color: var(--royal-indigo);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .divider-line {
+      border: none;
+      border-top: 1.5px dashed var(--card-border);
+      margin: 18px 0;
+    }
+
+    /* 4. หมวดหมู่ให้กดเลือก */
+    .category-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+
+    .category-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      flex-shrink: 0;
+      border: 1.5px solid var(--card-border);
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .cat-btn.active {
+      background: linear-gradient(135deg, var(--royal-indigo), var(--navy-deep));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 5px 14px rgba(30, 39, 86, 0.25);
+    }
+
+    /* โพสต์ขนาด 1:1 */
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .post-card {
+      background: #ffffff;
+      border: 1.5px solid var(--card-border);
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(28, 36, 72, 0.06);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .post-card:hover {
+      border-color: var(--ice-cyan);
+    }
+
+    .post-card:active {
+      transform: scale(0.97);
+    }
+
+    .post-square-thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: #eef3ff;
+    }
+
+    .post-card-meta {
+      padding: 9px 10px 11px;
+    }
+
+    .post-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .post-card-price {
+      margin-top: 3px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--royal-indigo);
+    }
+
+    .empty-posts-box {
+      text-align: center;
+      padding: 28px 14px;
+      font-size: 13px;
+      color: var(--text-sub);
+      background: #f7f9ff;
+      border: 1.5px dashed var(--card-border);
+      border-radius: 18px;
+    }
+
+    .posts-grid .empty-posts-box {
+      grid-column: 1 / -1;
+    }
+
+    /* หน้าเครดิตรีวิวลูกค้า (หน้าเดียว) */
+    .credit-top-banner {
+      background: linear-gradient(135deg, #f2f5ff, #eaf7ff);
+      border: 1.5px solid var(--card-border);
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .credit-page-heading {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy-deep);
+    }
+
+    .review-form-box {
+      background: linear-gradient(135deg, #f5f8ff, #eef9ff);
+      border: 1.5px solid var(--card-border);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .review-input,
+    .review-textarea {
+      width: 100%;
+      border: 1.5px solid var(--card-border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 13px;
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .review-input:focus,
+    .review-textarea:focus {
+      border-color: var(--royal-indigo);
+    }
+
+    .review-textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .review-submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--royal-indigo), var(--navy-deep));
+      cursor: pointer;
+    }
+
+    .review-submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .reviews-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-card {
+      background: #ffffff;
+      border: 1.5px solid #c6d4f5;
+      border-left: 4px solid var(--royal-indigo);
+      border-radius: 15px;
+      padding: 11px 13px;
+      box-shadow: 0 3px 10px rgba(30, 39, 86, 0.04);
+    }
+
+    .review-card:nth-child(even) {
+      border-left-color: var(--ice-cyan);
+    }
+
+    .review-author {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-deep);
+      margin-bottom: 4px;
+    }
+
+    .review-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+
+    /* โมดอลดูรายละเอียดโพสต์แบบเต็มขนาดรูปจริง */
+    .detail-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 23, 52, 0.65);
+      backdrop-filter: blur(5px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .detail-modal.open {
+      display: flex;
+    }
+
+    .detail-modal-box {
+      width: 100%;
+      max-width: 420px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 2px solid var(--card-border);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .detail-modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .detail-modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy-deep);
+    }
+
+    .close-modal-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--card-border);
+      background: #f4f7ff;
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .actual-image-frame {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid var(--card-border);
+      background: #f4f7ff;
+      margin-bottom: 12px;
+    }
+
+    .actual-image-frame img {
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      display: block;
+    }
+
+    .detail-price-tag {
+      display: inline-block;
+      background: linear-gradient(135deg, #eef3ff, #eaf8ff);
+      border: 1.5px solid var(--card-border);
+      color: var(--royal-indigo);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .detail-desc-box {
+      background: #f8faff;
+      border: 1.5px solid #dce5fa;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- เพลงเล่นเมื่อแตะตรงไหนบนหน้าเว็บทันที -->
+  <audio id="bgMusic" loop preload="auto" src="https://file.garden/asG8Gt-rqWIpi3II/ssstik.io_1797142346047.mp3"></audio>
+
+  <!-- ลูกเล่นลอยไปมาอิงโทนสีจากภาพ -->
+  <div class="floating-layer" id="floatingLayer"></div>
+  <div class="floating-gem indigo"></div>
+  <div class="floating-gem cyan"></div>
+  <div class="floating-gem gold"></div>
+
+  <div class="page-wrap">
+    <!-- แถบสลับหน้าระหว่าง "home" กับ "credit" -->
+    <div class="top-bar">
+      <div class="main-page-tabs">
+        <button type="button" class="main-page-btn active" id="tabBtnHome" onclick="switchTopView('home')">home</button>
+        <button type="button" class="main-page-btn" id="tabBtnCredit" onclick="switchTopView('credit')">credit</button>
+      </div>
+      <button type="button" class="music-pill" id="musicToggleBtn" onclick="toggleMusic(event)">
+        Music : Tap to Play
+      </button>
+    </div>
+
+    <!-- หน้า 1: home -->
+    <div class="view-section active" id="view-home">
+      <div class="main-card">
+        <!-- 0. แบนเนอร์ -->
+        <div class="banner-box">
+          <img id="shopBanner" src="https://files.catbox.moe/ro8de0.jpeg" alt="Banner">
+        </div>
+
+        <!-- กรอบช่องโปรไฟล์ร้าน + ชื่อร้าน + ไบโอ -->
+        <div class="profile-frame-card">
+          <div class="profile-header">
+            <div class="avatar-ring">
+              <img id="shopProfile" src="https://files.catbox.moe/87c3c6.jpeg" alt="Profile">
+            </div>
+            <h1 class="shop-title" id="shopName">shixazro</h1>
+          </div>
+
+          <div class="bio-box" id="shopBio">รับตัดคริป ROV &amp; I dentity v
+เข้ากลุ่มลิ้งค์ กรอบใส ภาพชัด
+open time 08.00-00.00</div>
+        </div>
+
+        <!-- 3. ช่องทางการติดต่อ (สูงสุด 3 ลิงก์) -->
+        <div class="contact-section">
+          <div class="section-label">
+            <span class="section-label-title">ช่องทางการติดต่อ</span>
+          </div>
+          <div class="contact-list" id="contactLinksList"></div>
+        </div>
+
+        <hr class="divider-line">
+
+        <!-- 4. หมวดหมู่ให้กดเลือก & โพสต์ขนาด 1:1 -->
+        <div>
+          <div class="section-label">
+            <span class="section-label-title">หมวดหมู่</span>
+          </div>
+          <div class="category-bar" id="categoryBar"></div>
+          <div class="posts-grid" id="postsGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- หน้า 2: credit -->
+    <div class="view-section" id="view-credit">
+      <div class="main-card">
+        <div class="credit-top-banner">
+          <div class="credit-page-heading">credit</div>
+        </div>
+
+        <div class="review-form-box">
+          <input type="text" class="review-input" id="reviewerNameInput" placeholder="ชื่อหรือยูสเซอร์ผู้รีวิว">
+          <textarea class="review-textarea" id="reviewTextInput" placeholder="เขียนรีวิวเครดิตงานตัดคลิปกับทางร้าน"></textarea>
+          <button type="button" class="review-submit-btn" id="submitReviewBtn" onclick="submitCustomerReview()">ส่งรีวิวเครดิต</button>
+        </div>
+
+        <div class="reviews-list" id="reviewsListBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- โมดอลดูรายละเอียดโพสต์ (แสดงขนาดภาพจริง + ราคา + คำอธิบาย) -->
+  <div class="detail-modal" id="postDetailModal" onclick="closePostModalOnBackdrop(event)">
+    <div class="detail-modal-box">
+      <div class="detail-modal-top">
+        <h2 class="detail-modal-title" id="modalPostTitle">รายละเอียดโพสต์</h2>
+        <button type="button" class="close-modal-btn" onclick="closePostModal()">✕</button>
+      </div>
+
+      <div class="actual-image-frame">
+        <img id="modalPostImage" src="" alt="Post image">
+      </div>
+
+      <div class="detail-price-tag" id="modalPostPrice">฿0</div>
+      <div class="detail-desc-box" id="modalPostDesc"></div>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
+      authDomain: "butterbear-d2afd.firebaseapp.com",
+      projectId: "butterbear-d2afd",
+      storageBucket: "butterbear-d2afd.firebasestorage.app",
+      messagingSenderId: "721696079994",
+      appId: "1:721696079994:web:e1cf38eb821aae3561bbc3",
+      measurementId: "G-GBTV8DVBR3"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    const SITE_DOC = ["shixazro_site", "config"];
+    const CATS_COL = "shixazro_categories";
+    const POSTS_COL = "shixazro_posts";
+    const REVIEWS_COL = "shixazro_reviews";
+
+    const CACHE_KEYS = {
+      config: "shixazro_cache_config_v1",
+      cats: "shixazro_cache_cats_v1",
+      posts: "shixazro_cache_posts_v1",
+      reviews: "shixazro_cache_reviews_v1"
+    };
+
+    const DEFAULT_CONFIG = {
+      shopName: "shixazro",
+      shopBio: "รับตัดคริป ROV & I dentity v\nเข้ากลุ่มลิ้งค์ กรอบใส ภาพชัด\nopen time 08.00-00.00",
+      bannerUrl: "https://files.catbox.moe/ro8de0.jpeg",
+      profileUrl: "https://files.catbox.moe/87c3c6.jpeg",
+      musicUrl: "https://file.garden/asG8Gt-rqWIpi3II/ssstik.io_1797142346047.mp3",
+      contacts: [
+        {
+          label: "Line",
+          url: "https://lin.ee/76ZNgiC"
+        },
+        {
+          label: "Instagram",
+          url: "https://www.instagram.com/shixazro?srtk=NGFyeXZhejU5dDNy&utm_source=qr"
+        },
+        {
+          label: "Facebook",
+          url: "https://www.facebook.com/share/1EWFxi1D4k/?mibextid=wwXIfr"
+        }
+      ]
+    };
+
+    const DEFAULT_CATEGORIES = [
+      { id: "rov_edit", name: "ROV", order: 0 },
+      { id: "idv_edit", name: "Identity V", order: 1 }
+    ];
+
+    const DEFAULT_POSTS = [];
+
+    const DEFAULT_REVIEWS = [];
+
+    function readCache(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeCache(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    let currentConfig = readCache(CACHE_KEYS.config, DEFAULT_CONFIG);
+    let categoriesList = readCache(CACHE_KEYS.cats, DEFAULT_CATEGORIES);
+    let postsList = readCache(CACHE_KEYS.posts, DEFAULT_POSTS);
+    let reviewsList = readCache(CACHE_KEYS.reviews, DEFAULT_REVIEWS);
+
+    let selectedCategoryId = categoriesList[0]?.id || "rov_edit";
+    let hasFirebaseCategories = false;
+    let hasFirebasePosts = false;
+    let hasFirebaseReviews = false;
+
+    const audioEl = document.getElementById("bgMusic");
+    const musicBtnEl = document.getElementById("musicToggleBtn");
+
+    function updateMusicLabel() {
+      musicBtnEl.textContent = audioEl.paused ? "Music : Tap to Play" : "Music : Playing";
+    }
+
+    function playMusicImmediate() {
+      if (audioEl.paused) {
+        audioEl.play().then(updateMusicLabel).catch(() => {});
+      }
+    }
+
+    function toggleMusic(e) {
+      if (e) e.stopPropagation();
+      if (audioEl.paused) {
+        audioEl.play().then(updateMusicLabel).catch(() => {});
+      } else {
+        audioEl.pause();
+        updateMusicLabel();
+      }
+    }
+
+    // แตะตรงไหนบนหน้าเว็บแล้วเล่นเพลงทันที
+    document.addEventListener("pointerdown", playMusicImmediate, { passive: true });
+    document.addEventListener("touchstart", playMusicImmediate, { passive: true });
+    document.addEventListener("click", playMusicImmediate, { passive: true });
+
+    function switchTopView(viewName) {
+      const isCredit = viewName === "credit";
+      document.getElementById("view-home").classList.toggle("active", !isCredit);
+      document.getElementById("view-credit").classList.toggle("active", isCredit);
+      document.getElementById("tabBtnHome").classList.toggle("active", !isCredit);
+      document.getElementById("tabBtnCredit").classList.toggle("active", isCredit);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHTML(str).replace(/'/g, "&#39;");
+    }
+
+    function applyShopConfigToDOM(d) {
+      if (!d) return;
+      if (d.shopName) {
+        document.getElementById("shopName").textContent = d.shopName;
+        document.getElementById("pageTitle").textContent = d.shopName;
+      }
+      if (d.shopBio !== undefined) {
+        document.getElementById("shopBio").textContent = d.shopBio;
+      }
+      if (d.bannerUrl) {
+        const bannerEl = document.getElementById("shopBanner");
+        if (bannerEl.src !== d.bannerUrl) bannerEl.src = d.bannerUrl;
+      }
+      if (d.profileUrl) {
+        const profileEl = document.getElementById("shopProfile");
+        if (profileEl.src !== d.profileUrl) profileEl.src = d.profileUrl;
+      }
+      if (Array.isArray(d.contacts)) {
+        renderContacts(d.contacts);
+      }
+      if (d.musicUrl && audioEl.src !== d.musicUrl) {
+        audioEl.src = d.musicUrl;
+      }
+    }
+
+    function renderContacts(contacts) {
+      const listEl = document.getElementById("contactLinksList");
+      const validLinks = (Array.isArray(contacts) ? contacts : [])
+        .filter(c => c && c.label && c.url)
+        .slice(0, 3);
+
+      listEl.innerHTML = validLinks.map(item => `
+        <a class="contact-link-btn" href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer">
+          <span>${escapeHTML(item.label)}</span>
+          <span class="contact-arrow">→</span>
+        </a>
+      `).join("");
+    }
+
+    function renderCategories() {
+      const barEl = document.getElementById("categoryBar");
+      if (!categoriesList.length) {
+        barEl.innerHTML = "";
+        return;
+      }
+
+      if (!categoriesList.some(c => c.id === selectedCategoryId)) {
+        selectedCategoryId = categoriesList[0].id;
+      }
+
+      barEl.innerHTML = categoriesList.map(cat => {
+        const activeClass = cat.id === selectedCategoryId ? "active" : "";
+        return `
+          <button type="button" class="cat-btn ${activeClass}" onclick="selectCategory('${escapeAttr(cat.id)}')">
+            ${escapeHTML(cat.name)}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(catId) {
+      if (selectedCategoryId === catId) return;
+      selectedCategoryId = catId;
+      renderCategories();
+      renderPosts();
+    }
+
+    function formatPrice(val) {
+      const raw = String(val || "").trim();
+      if (!raw) return "";
+      return raw.startsWith("฿") ? raw : `฿${raw}`;
+    }
+
+    function renderPosts() {
+      const gridEl = document.getElementById("postsGrid");
+      const filtered = postsList.filter(p => p.categoryId === selectedCategoryId);
+
+      if (!filtered.length) {
+        gridEl.innerHTML = `<div class="empty-posts-box">ยังไม่มีโพสต์ในหมวดหมู่นี้ค่ะ</div>`;
+        return;
+      }
+
+      gridEl.innerHTML = filtered.map((post, idx) => `
+        <div class="post-card" onclick="openPostDetail('${escapeAttr(post.id || String(idx))}')">
+          <img class="post-square-thumb" src="${escapeAttr(post.imageUrl)}" alt="${escapeAttr(post.title)}" loading="eager">
+          <div class="post-card-meta">
+            <div class="post-card-title">${escapeHTML(post.title || "โพสต์")}</div>
+            <div class="post-card-price">${escapeHTML(formatPrice(post.price))}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderReviews() {
+      const box = document.getElementById("reviewsListBox");
+      if (!reviewsList.length) {
+        box.innerHTML = `<div class="empty-posts-box">ยังไม่มีรีวิวเครดิตค่ะ</div>`;
+        return;
+      }
+
+      box.innerHTML = reviewsList.map(r => `
+        <div class="review-card">
+          <div class="review-author">${escapeHTML(r.author || "ลูกค้า")}</div>
+          <div class="review-text">${escapeHTML(r.comment || "")}</div>
+        </div>
+      `).join("");
+    }
+
+    async function submitCustomerReview() {
+      const authorInput = document.getElementById("reviewerNameInput");
+      const commentInput = document.getElementById("reviewTextInput");
+      const submitBtn = document.getElementById("submitReviewBtn");
+
+      const author = authorInput.value.trim() || "ลูกค้า";
+      const comment = commentInput.value.trim();
+
+      if (!comment) {
+        return alert("กรุณาพิมพ์ข้อความรีวิวก่อนกดส่งค่ะ");
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "กำลังส่งรีวิว...";
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      const tempId = `rev_${Date.now()}`;
+      const newRev = {
+        id: tempId,
+        author,
+        comment,
+        createdAtSec: nowSec
+      };
+
+      reviewsList = [newRev, ...reviewsList];
+      writeCache(CACHE_KEYS.reviews, reviewsList);
+      renderReviews();
+
+      authorInput.value = "";
+      commentInput.value = "";
+
+      try {
+        await db.collection(REVIEWS_COL).doc(tempId).set({
+          author,
+          comment,
+          createdAtSec: nowSec,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (err) {
+        console.error(err);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "ส่งรีวิวเครดิต";
+      }
+    }
+
+    function openPostDetail(postId) {
+      const post = postsList.find(p => String(p.id) === String(postId));
+      if (!post) return;
+
+      document.getElementById("modalPostTitle").textContent = post.title || "รายละเอียดโพสต์";
+      document.getElementById("modalPostImage").src = post.imageUrl || "";
+      document.getElementById("modalPostPrice").textContent = formatPrice(post.price) || "-";
+      document.getElementById("modalPostDesc").textContent = post.description || "";
+      document.getElementById("postDetailModal").classList.add("open");
+    }
+
+    function closePostModal() {
+      document.getElementById("postDetailModal").classList.remove("open");
+    }
+
+    function closePostModalOnBackdrop(e) {
+      if (e.target.id === "postDetailModal") {
+        closePostModal();
+      }
+    }
+
+    // แสดงข้อมูลจากแคช/เริ่มต้นทันที
+    applyShopConfigToDOM(currentConfig);
+    renderCategories();
+    renderPosts();
+    renderReviews();
+
+    // ซิงก์ข้อมูลร้านค้าจาก Firestore แบบเรียลไทม์และอัปเดตแคชทันที
+    db.collection(SITE_DOC[0]).doc(SITE_DOC[1]).onSnapshot({ includeMetadataChanges: true }, doc => {
+      if (!doc.exists) return;
+      const d = doc.data();
+      currentConfig = { ...currentConfig, ...d };
+      writeCache(CACHE_KEYS.config, currentConfig);
+      applyShopConfigToDOM(currentConfig);
+    });
+
+    // ซิงก์หมวดหมู่จาก Firestore แบบเรียลไทม์
+    db.collection(CATS_COL).orderBy("order", "asc").onSnapshot({ includeMetadataChanges: true }, snap => {
+      if (!hasFirebaseCategories && snap.empty && categoriesList.length) {
+        renderCategories();
+        return;
+      }
+      hasFirebaseCategories = true;
+      categoriesList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      if (!categoriesList.length) {
+        categoriesList = [...DEFAULT_CATEGORIES];
+      }
+      writeCache(CACHE_KEYS.cats, categoriesList);
+      renderCategories();
+      renderPosts();
+    });
+
+    // ซิงก์โพสต์จาก Firestore แบบเรียลไทม์
+    db.collection(POSTS_COL).onSnapshot({ includeMetadataChanges: true }, snap => {
+      if (!hasFirebasePosts && snap.empty && postsList.length) {
+        renderPosts();
+        return;
+      }
+      hasFirebasePosts = true;
+      postsList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      postsList.sort((a, b) => (b.createdAt?.seconds || b.createdAtSec || 0) - (a.createdAt?.seconds || a.createdAtSec || 0));
+      writeCache(CACHE_KEYS.posts, postsList);
+      renderPosts();
+    });
+
+    // ซิงก์รีวิวลูกค้าจาก Firestore แบบเรียลไทม์
+    db.collection(REVIEWS_COL).onSnapshot({ includeMetadataChanges: true }, snap => {
+      if (!hasFirebaseReviews && snap.empty) {
+        renderReviews();
+        return;
+      }
+      hasFirebaseReviews = true;
+      const remoteReviews = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      remoteReviews.sort((a, b) => (b.createdAt?.seconds || b.createdAtSec || 0) - (a.createdAt?.seconds || a.createdAtSec || 0));
+      reviewsList = remoteReviews;
+      writeCache(CACHE_KEYS.reviews, reviewsList);
+      renderReviews();
+    });
+
+    // สร้างลูกเล่นลอยไปมาอิงโทนสีจากภาพ
+    const floatingLayer = document.getElementById("floatingLayer");
+    const flakeColors = [
+      "rgba(255, 255, 255, 0.96)",
+      "rgba(88, 180, 227, 0.85)",
+      "rgba(229, 179, 84, 0.75)"
+    ];
+    for (let i = 0; i < 24; i++) {
+      const flake = document.createElement("span");
+      flake.className = "floating-flake";
+      const size = 5 + Math.random() * 6;
+      flake.style.width = `${size}px`;
+      flake.style.height = `${size}px`;
+      flake.style.background = flakeColors[i % flakeColors.length];
+      flake.style.left = `${Math.random() * 96}vw`;
+      flake.style.animationDuration = `${8 + Math.random() * 9}s`;
+      flake.style.animationDelay = `${Math.random() * 8}s`;
+      floatingLayer.appendChild(flake);
+    }
+  </script>
+</body>
+</html>
