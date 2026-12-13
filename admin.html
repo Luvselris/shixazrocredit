@@ -174,26 +174,6 @@
       margin-top: 6px;
     }
 
-    .preview-thumb-box {
-      margin-top: 10px;
-      display: none;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .preview-thumb-box.show {
-      display: flex;
-    }
-
-    .preview-thumb-box img {
-      width: 68px;
-      height: 68px;
-      object-fit: cover;
-      border-radius: 12px;
-      border: 1.5px solid var(--card-border);
-      background: #ffffff;
-    }
-
     .item-box {
       border: 1.5px solid var(--card-border);
       background: #f8faff;
@@ -247,26 +227,6 @@
       flex-shrink: 0;
     }
 
-    .post-admin-card {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      border: 1.5px solid var(--card-border);
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .post-admin-thumb {
-      width: 72px;
-      height: 72px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1px solid var(--card-border);
-      flex-shrink: 0;
-    }
-
     .hidden {
       display: none !important;
     }
@@ -296,9 +256,8 @@
     <div id="adminPanel" class="hidden">
       <div class="tabs-row">
         <button type="button" class="tab-btn active" onclick="switchPanel('shop', this)">1. โปรไฟล์ &amp; ช่องทางติดต่อ</button>
-        <button type="button" class="tab-btn" onclick="switchPanel('posts', this)">2. โพสต์</button>
-        <button type="button" class="tab-btn" onclick="switchPanel('reviews', this)">3. รีวิวเครดิต</button>
-        <button type="button" class="tab-btn" onclick="switchPanel('adminAcc', this)">4. บัญชีแอดมิน</button>
+        <button type="button" class="tab-btn" onclick="switchPanel('reviews', this)">2. รีวิวเครดิต</button>
+        <button type="button" class="tab-btn" onclick="switchPanel('adminAcc', this)">3. บัญชีแอดมิน</button>
       </div>
 
       <!-- 1. โปรไฟล์ร้าน & ช่องทางติดต่อ (สูงสุด 3 ลิงก์) -->
@@ -349,50 +308,7 @@
         </div>
       </div>
 
-      <!-- 2. เพิ่ม / ลบ โพสต์ (เลือกจากเครื่องได้ + วางลิงก์ได้) -->
-      <div class="tab-panel" id="panel-posts">
-        <div class="card">
-          <div class="title">เพิ่มโพสต์ใหม่ (ขนาด 1:1)</div>
-
-          <div class="field-group">
-            <label class="field-label">ชื่อโพสต์ / ชื่อผลงาน</label>
-            <input type="text" id="postTitleInput" class="input-box" placeholder="กรอกชื่อโพสต์">
-          </div>
-
-          <div class="field-group">
-            <label class="field-label">ราคา (บาท)</label>
-            <input type="text" id="postPriceInput" class="input-box" placeholder="เช่น 99">
-          </div>
-
-          <div class="field-group">
-            <label class="field-label">รูปภาพโพสต์ (เลือกรูปจากเครื่อง หรือวางลิงก์)</label>
-            <div class="upload-picker-box">
-              <label for="postFileInput" class="pick-file-btn">เลือกรูปภาพจากเครื่อง</label>
-              <input type="file" id="postFileInput" accept="image/*" style="display:none;" onchange="handleDeviceImageSelect(this)">
-              <div class="upload-status-text" id="uploadImageStatus">ยังไม่ได้เลือกรูปจากเครื่อง (หรือวางลิงก์ด้านล่างได้ค่ะ)</div>
-              <div class="preview-thumb-box" id="postPreviewBox">
-                <img id="postPreviewImg" src="" alt="ตัวอย่างรูปโพสต์">
-                <button type="button" class="btn-danger-sm" onclick="clearSelectedPostImage()">ล้างรูป</button>
-              </div>
-            </div>
-            <input type="text" id="postImageInput" class="input-box" placeholder="https://... (กรอกอัตโนมัติเมื่อเลือกรูปจากเครื่อง หรือวางลิงก์เอง)" oninput="syncManualImageUrl(this.value)">
-          </div>
-
-          <div class="field-group">
-            <label class="field-label">คำอธิบาย</label>
-            <textarea id="postDescInput" class="textarea-box" placeholder="กรอกรายละเอียดงานตัดคลิป คิวงาน หรือเงื่อนไข"></textarea>
-          </div>
-
-          <button type="button" class="btn-primary" id="publishPostBtn" onclick="createNewPost()">+ เผยแพร่โพสต์</button>
-        </div>
-
-        <div class="card">
-          <div class="title">รายการโพสต์ทั้งหมด</div>
-          <div id="adminPostsList"></div>
-        </div>
-      </div>
-
-      <!-- 3. จัดการรีวิวเครดิต -->
+      <!-- 2. จัดการรีวิวเครดิต -->
       <div class="tab-panel" id="panel-reviews">
         <div class="card">
           <div class="title">จัดการรีวิวเครดิต</div>
@@ -416,7 +332,7 @@
         </div>
       </div>
 
-      <!-- 4. ข้อมูลบัญชีแอดมิน -->
+      <!-- 3. ข้อมูลบัญชีแอดมิน -->
       <div class="tab-panel" id="panel-adminAcc">
         <div class="card">
           <div class="title">ตั้งค่าบัญชีแอดมิน</div>
@@ -453,7 +369,6 @@
 
     const SITE_DOC = ["shixazro_site", "config"];
     const ADMIN_DOC = ["shixazro_site", "admin"];
-    const POSTS_COL = "shixazro_posts";
     const REVIEWS_COL = "shixazro_reviews";
 
     const _e = "YXBhc2FyYXN1dGhpcmVya0BnbWFpbC5jb20=";
@@ -478,9 +393,7 @@
       }
     ];
 
-    let postsData = [];
     let reviewsData = [];
-    let uploadedImageDataUrl = "";
     let uploadedBannerDataUrl = "";
     let uploadedProfileDataUrl = "";
 
@@ -511,7 +424,6 @@
         document.getElementById("loginCard").classList.add("hidden");
         document.getElementById("adminPanel").classList.remove("hidden");
         loadShopConfig();
-        listenPostsAdmin();
         listenReviewsAdmin();
         document.getElementById("accEmailInput").value = adminEmail;
       } else {
@@ -604,60 +516,6 @@
       }
     }
 
-    function updatePostPreview(src) {
-      const box = document.getElementById("postPreviewBox");
-      const img = document.getElementById("postPreviewImg");
-      if (src) {
-        img.src = src;
-        box.classList.add("show");
-      } else {
-        img.src = "";
-        box.classList.remove("show");
-      }
-    }
-
-    async function handleDeviceImageSelect(inputEl) {
-      const file = inputEl.files && inputEl.files[0];
-      if (!file) return;
-
-      const statusEl = document.getElementById("uploadImageStatus");
-      statusEl.textContent = "กำลังเตรียมรูปภาพจากเครื่อง...";
-
-      try {
-        const compressed = await compressImageFileToDataUrl(file, 900, 0.82);
-        uploadedImageDataUrl = compressed;
-        document.getElementById("postImageInput").value = `[เลือกรูปจากเครื่อง: ${file.name}]`;
-        updatePostPreview(compressed);
-        statusEl.textContent = `เลือกรูป "${file.name}" พร้อมใช้งานแล้วค่ะ`;
-      } catch (err) {
-        console.error(err);
-        statusEl.textContent = "เลือกรูปไม่สำเร็จ ลองใหม่อีกครั้งค่ะ";
-        alert("ไม่สามารถประมวลผลรูปภาพนี้ได้ค่ะ");
-      }
-    }
-
-    function syncManualImageUrl(val) {
-      const trimmed = String(val || "").trim();
-      if (!trimmed.startsWith("[เลือกรูปจากเครื่อง:")) {
-        uploadedImageDataUrl = "";
-        if (trimmed.startsWith("http") || trimmed.startsWith("data:image")) {
-          updatePostPreview(trimmed);
-          document.getElementById("uploadImageStatus").textContent = "ใช้ลิงก์รูปภาพที่กรอกค่ะ";
-        } else if (!trimmed) {
-          updatePostPreview("");
-          document.getElementById("uploadImageStatus").textContent = "ยังไม่ได้เลือกรูปจากเครื่อง (หรือวางลิงก์ด้านล่างได้ค่ะ)";
-        }
-      }
-    }
-
-    function clearSelectedPostImage() {
-      uploadedImageDataUrl = "";
-      document.getElementById("postFileInput").value = "";
-      document.getElementById("postImageInput").value = "";
-      updatePostPreview("");
-      document.getElementById("uploadImageStatus").textContent = "ยังไม่ได้เลือกรูปจากเครื่อง (หรือวางลิงก์ด้านล่างได้ค่ะ)";
-    }
-
     function renderContactsEditor() {
       const wrap = document.getElementById("contactsEditor");
       contactsData = contactsData.slice(0, 3);
@@ -740,81 +598,6 @@
 
       await db.collection(SITE_DOC[0]).doc(SITE_DOC[1]).set(payload, { merge: true });
       alert("บันทึกข้อมูลร้านเรียบร้อยแล้วค่ะ");
-    }
-
-    // โพสต์
-    function listenPostsAdmin() {
-      db.collection(POSTS_COL).onSnapshot(snap => {
-        postsData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        postsData.sort((a, b) => (b.createdAt?.seconds || b.createdAtSec || 0) - (a.createdAt?.seconds || a.createdAtSec || 0));
-        renderAdminPostsList();
-      });
-    }
-
-    async function createNewPost() {
-      const title = document.getElementById("postTitleInput").value.trim();
-      const price = document.getElementById("postPriceInput").value.trim();
-      const rawUrlInput = document.getElementById("postImageInput").value.trim();
-      const description = document.getElementById("postDescInput").value.trim();
-
-      const finalImageUrl = uploadedImageDataUrl
-        || (rawUrlInput.startsWith("[เลือกรูปจากเครื่อง:") ? "" : rawUrlInput);
-
-      if (!title || !finalImageUrl) return alert("กรุณากรอกชื่อโพสต์ และเลือกรูปจากเครื่องหรือวางลิงก์รูปภาพค่ะ");
-
-      const publishBtn = document.getElementById("publishPostBtn");
-      publishBtn.disabled = true;
-      publishBtn.textContent = "กำลังเผยแพร่โพสต์...";
-
-      try {
-        const nowSec = Math.floor(Date.now() / 1000);
-        await db.collection(POSTS_COL).add({
-          title,
-          price,
-          imageUrl: finalImageUrl,
-          description,
-          createdAtSec: nowSec,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-
-        document.getElementById("postTitleInput").value = "";
-        document.getElementById("postPriceInput").value = "";
-        document.getElementById("postDescInput").value = "";
-        clearSelectedPostImage();
-        alert("เผยแพร่โพสต์เรียบร้อยแล้วค่ะ");
-      } catch (err) {
-        console.error(err);
-        alert("เผยแพร่โพสต์ไม่สำเร็จ กรุณาลองใหม่ค่ะ");
-      } finally {
-        publishBtn.disabled = false;
-        publishBtn.textContent = "+ เผยแพร่โพสต์";
-      }
-    }
-
-    function renderAdminPostsList() {
-      const box = document.getElementById("adminPostsList");
-
-      if (!postsData.length) {
-        box.innerHTML = `<p style="text-align:center; font-size:13px; color:var(--text-sub); padding:16px;">ยังไม่มีโพสต์ค่ะ</p>`;
-        return;
-      }
-
-      box.innerHTML = postsData.map(p => `
-        <div class="post-admin-card">
-          <img class="post-admin-thumb" src="${escapeAttr(p.imageUrl)}" alt="${escapeAttr(p.title)}">
-          <div style="flex:1; min-width:0;">
-            <div style="font-size:14px; font-weight:700;">${escapeHTML(p.title)}</div>
-            <div style="font-size:12px; color:var(--royal-indigo); font-weight:600;">ราคา: ฿${escapeHTML(p.price || "-")}</div>
-            <div style="font-size:12px; color:var(--text-sub); margin-top:3px; white-space:pre-line;">${escapeHTML(p.description || "")}</div>
-          </div>
-          <button type="button" class="btn-danger-sm" onclick="deletePost('${escapeAttr(p.id)}')">ลบ</button>
-        </div>
-      `).join("");
-    }
-
-    async function deletePost(postId) {
-      if (!confirm("ต้องการลบโพสต์นี้ใช่ไหมคะ?")) return;
-      await db.collection(POSTS_COL).doc(postId).delete();
     }
 
     // จัดการรีวิวเครดิต
