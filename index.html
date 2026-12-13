@@ -363,40 +363,6 @@
       margin: 18px 0;
     }
 
-    /* 4. หมวดหมู่ให้กดเลือก */
-    .category-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 4px;
-      margin-bottom: 14px;
-    }
-
-    .category-bar::-webkit-scrollbar {
-      display: none;
-    }
-
-    .cat-btn {
-      flex-shrink: 0;
-      border: 1.5px solid var(--card-border);
-      background: #ffffff;
-      color: var(--text-main);
-      border-radius: 999px;
-      padding: 8px 16px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .cat-btn.active {
-      background: linear-gradient(135deg, var(--royal-indigo), var(--navy-deep));
-      color: #ffffff;
-      border-color: transparent;
-      box-shadow: 0 5px 14px rgba(30, 39, 86, 0.25);
-    }
-
     /* โพสต์ขนาด 1:1 */
     .posts-grid {
       display: grid;
@@ -711,12 +677,11 @@ open time 08.00-00.00</div>
 
         <hr class="divider-line">
 
-        <!-- 4. หมวดหมู่ให้กดเลือก & โพสต์ขนาด 1:1 -->
+        <!-- โพสต์ขนาด 1:1 -->
         <div>
           <div class="section-label">
-            <span class="section-label-title">หมวดหมู่</span>
+            <span class="section-label-title">โพสต์</span>
           </div>
-          <div class="category-bar" id="categoryBar"></div>
           <div class="posts-grid" id="postsGrid"></div>
         </div>
       </div>
@@ -774,13 +739,11 @@ open time 08.00-00.00</div>
     const db = firebase.firestore();
 
     const SITE_DOC = ["shixazro_site", "config"];
-    const CATS_COL = "shixazro_categories";
     const POSTS_COL = "shixazro_posts";
     const REVIEWS_COL = "shixazro_reviews";
 
     const CACHE_KEYS = {
       config: "shixazro_cache_config_v1",
-      cats: "shixazro_cache_cats_v1",
       posts: "shixazro_cache_posts_v1",
       reviews: "shixazro_cache_reviews_v1"
     };
@@ -807,13 +770,7 @@ open time 08.00-00.00</div>
       ]
     };
 
-    const DEFAULT_CATEGORIES = [
-      { id: "rov_edit", name: "ROV", order: 0 },
-      { id: "idv_edit", name: "Identity V", order: 1 }
-    ];
-
     const DEFAULT_POSTS = [];
-
     const DEFAULT_REVIEWS = [];
 
     function readCache(key, fallback) {
@@ -834,12 +791,9 @@ open time 08.00-00.00</div>
     }
 
     let currentConfig = readCache(CACHE_KEYS.config, DEFAULT_CONFIG);
-    let categoriesList = readCache(CACHE_KEYS.cats, DEFAULT_CATEGORIES);
     let postsList = readCache(CACHE_KEYS.posts, DEFAULT_POSTS);
     let reviewsList = readCache(CACHE_KEYS.reviews, DEFAULT_REVIEWS);
 
-    let selectedCategoryId = categoriesList[0]?.id || "rov_edit";
-    let hasFirebaseCategories = false;
     let hasFirebasePosts = false;
     let hasFirebaseReviews = false;
 
@@ -931,34 +885,6 @@ open time 08.00-00.00</div>
       `).join("");
     }
 
-    function renderCategories() {
-      const barEl = document.getElementById("categoryBar");
-      if (!categoriesList.length) {
-        barEl.innerHTML = "";
-        return;
-      }
-
-      if (!categoriesList.some(c => c.id === selectedCategoryId)) {
-        selectedCategoryId = categoriesList[0].id;
-      }
-
-      barEl.innerHTML = categoriesList.map(cat => {
-        const activeClass = cat.id === selectedCategoryId ? "active" : "";
-        return `
-          <button type="button" class="cat-btn ${activeClass}" onclick="selectCategory('${escapeAttr(cat.id)}')">
-            ${escapeHTML(cat.name)}
-          </button>
-        `;
-      }).join("");
-    }
-
-    function selectCategory(catId) {
-      if (selectedCategoryId === catId) return;
-      selectedCategoryId = catId;
-      renderCategories();
-      renderPosts();
-    }
-
     function formatPrice(val) {
       const raw = String(val || "").trim();
       if (!raw) return "";
@@ -967,14 +893,13 @@ open time 08.00-00.00</div>
 
     function renderPosts() {
       const gridEl = document.getElementById("postsGrid");
-      const filtered = postsList.filter(p => p.categoryId === selectedCategoryId);
 
-      if (!filtered.length) {
-        gridEl.innerHTML = `<div class="empty-posts-box">ยังไม่มีโพสต์ในหมวดหมู่นี้ค่ะ</div>`;
+      if (!postsList.length) {
+        gridEl.innerHTML = `<div class="empty-posts-box">ยังไม่มีโพสต์ค่ะ</div>`;
         return;
       }
 
-      gridEl.innerHTML = filtered.map((post, idx) => `
+      gridEl.innerHTML = postsList.map((post, idx) => `
         <div class="post-card" onclick="openPostDetail('${escapeAttr(post.id || String(idx))}')">
           <img class="post-square-thumb" src="${escapeAttr(post.imageUrl)}" alt="${escapeAttr(post.title)}" loading="eager">
           <div class="post-card-meta">
@@ -1069,7 +994,6 @@ open time 08.00-00.00</div>
 
     // แสดงข้อมูลจากแคช/เริ่มต้นทันที
     applyShopConfigToDOM(currentConfig);
-    renderCategories();
     renderPosts();
     renderReviews();
 
@@ -1080,22 +1004,6 @@ open time 08.00-00.00</div>
       currentConfig = { ...currentConfig, ...d };
       writeCache(CACHE_KEYS.config, currentConfig);
       applyShopConfigToDOM(currentConfig);
-    });
-
-    // ซิงก์หมวดหมู่จาก Firestore แบบเรียลไทม์
-    db.collection(CATS_COL).orderBy("order", "asc").onSnapshot({ includeMetadataChanges: true }, snap => {
-      if (!hasFirebaseCategories && snap.empty && categoriesList.length) {
-        renderCategories();
-        return;
-      }
-      hasFirebaseCategories = true;
-      categoriesList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      if (!categoriesList.length) {
-        categoriesList = [...DEFAULT_CATEGORIES];
-      }
-      writeCache(CACHE_KEYS.cats, categoriesList);
-      renderCategories();
-      renderPosts();
     });
 
     // ซิงก์โพสต์จาก Firestore แบบเรียลไทม์
