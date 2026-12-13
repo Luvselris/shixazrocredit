@@ -120,8 +120,7 @@
     }
 
     .input-box,
-    .textarea-box,
-    .select-box {
+    .textarea-box {
       width: 100%;
       border: 1.5px solid var(--card-border);
       border-radius: 14px;
@@ -133,8 +132,7 @@
     }
 
     .input-box:focus,
-    .textarea-box:focus,
-    .select-box:focus {
+    .textarea-box:focus {
       border-color: var(--royal-indigo);
     }
 
@@ -298,10 +296,9 @@
     <div id="adminPanel" class="hidden">
       <div class="tabs-row">
         <button type="button" class="tab-btn active" onclick="switchPanel('shop', this)">1. โปรไฟล์ &amp; ช่องทางติดต่อ</button>
-        <button type="button" class="tab-btn" onclick="switchPanel('categories', this)">2. หมวดหมู่</button>
-        <button type="button" class="tab-btn" onclick="switchPanel('posts', this)">3. โพสต์</button>
-        <button type="button" class="tab-btn" onclick="switchPanel('reviews', this)">4. รีวิวเครดิต</button>
-        <button type="button" class="tab-btn" onclick="switchPanel('adminAcc', this)">5. บัญชีแอดมิน</button>
+        <button type="button" class="tab-btn" onclick="switchPanel('posts', this)">2. โพสต์</button>
+        <button type="button" class="tab-btn" onclick="switchPanel('reviews', this)">3. รีวิวเครดิต</button>
+        <button type="button" class="tab-btn" onclick="switchPanel('adminAcc', this)">4. บัญชีแอดมิน</button>
       </div>
 
       <!-- 1. โปรไฟล์ร้าน & ช่องทางติดต่อ (สูงสุด 3 ลิงก์) -->
@@ -352,33 +349,10 @@
         </div>
       </div>
 
-      <!-- 2. เพิ่ม / ลบ / แก้ไขหมวดหมู่ -->
-      <div class="tab-panel" id="panel-categories">
-        <div class="card">
-          <div class="title">จัดการหมวดหมู่</div>
-
-          <div class="field-group">
-            <label class="field-label">ชื่อหมวดหมู่ใหม่</label>
-            <div class="row-flex">
-              <input type="text" id="newCategoryName" class="input-box" placeholder="เช่น ROV, Identity V">
-              <button type="button" class="btn-primary" style="width:auto; margin-top:0; white-space:nowrap; padding:10px 16px;" onclick="addCategory()">+ เพิ่มหมวดหมู่</button>
-            </div>
-          </div>
-
-          <div id="categoriesAdminList"></div>
-          <button type="button" class="btn-primary" onclick="saveCategoriesOrder()">บันทึกการเรียงลำดับ/แก้ไขหมวดหมู่</button>
-        </div>
-      </div>
-
-      <!-- 3. เพิ่ม / ลบ / แก้ไขโพสต์ (เลือกจากเครื่องได้ + วางลิงก์ได้) -->
+      <!-- 2. เพิ่ม / ลบ โพสต์ (เลือกจากเครื่องได้ + วางลิงก์ได้) -->
       <div class="tab-panel" id="panel-posts">
         <div class="card">
           <div class="title">เพิ่มโพสต์ใหม่ (ขนาด 1:1)</div>
-
-          <div class="field-group">
-            <label class="field-label">เลือกหมวดหมู่</label>
-            <select id="postCategorySelect" class="select-box"></select>
-          </div>
 
           <div class="field-group">
             <label class="field-label">ชื่อโพสต์ / ชื่อผลงาน</label>
@@ -414,15 +388,11 @@
 
         <div class="card">
           <div class="title">รายการโพสต์ทั้งหมด</div>
-          <div class="field-group">
-            <label class="field-label">กรองตามหมวดหมู่</label>
-            <select id="filterPostsCategory" class="select-box" onchange="renderAdminPostsList()"></select>
-          </div>
           <div id="adminPostsList"></div>
         </div>
       </div>
 
-      <!-- 4. จัดการรีวิวเครดิต -->
+      <!-- 3. จัดการรีวิวเครดิต -->
       <div class="tab-panel" id="panel-reviews">
         <div class="card">
           <div class="title">จัดการรีวิวเครดิต</div>
@@ -446,7 +416,7 @@
         </div>
       </div>
 
-      <!-- 5. ข้อมูลบัญชีแอดมิน -->
+      <!-- 4. ข้อมูลบัญชีแอดมิน -->
       <div class="tab-panel" id="panel-adminAcc">
         <div class="card">
           <div class="title">ตั้งค่าบัญชีแอดมิน</div>
@@ -483,7 +453,6 @@
 
     const SITE_DOC = ["shixazro_site", "config"];
     const ADMIN_DOC = ["shixazro_site", "admin"];
-    const CATS_COL = "shixazro_categories";
     const POSTS_COL = "shixazro_posts";
     const REVIEWS_COL = "shixazro_reviews";
 
@@ -509,7 +478,6 @@
       }
     ];
 
-    let categoriesData = [];
     let postsData = [];
     let reviewsData = [];
     let uploadedImageDataUrl = "";
@@ -543,7 +511,6 @@
         document.getElementById("loginCard").classList.add("hidden");
         document.getElementById("adminPanel").classList.remove("hidden");
         loadShopConfig();
-        listenCategoriesAdmin();
         listenPostsAdmin();
         listenReviewsAdmin();
         document.getElementById("accEmailInput").value = adminEmail;
@@ -775,81 +742,6 @@
       alert("บันทึกข้อมูลร้านเรียบร้อยแล้วค่ะ");
     }
 
-    // หมวดหมู่
-    function listenCategoriesAdmin() {
-      db.collection(CATS_COL).orderBy("order", "asc").onSnapshot(async snap => {
-        if (snap.empty) {
-          await db.collection(CATS_COL).doc("rov_edit").set({ name: "ROV", order: 0 });
-          await db.collection(CATS_COL).doc("idv_edit").set({ name: "Identity V", order: 1 });
-          return;
-        }
-        categoriesData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        renderCategoriesAdminList();
-        syncCategorySelects();
-      });
-    }
-
-    function renderCategoriesAdminList() {
-      const box = document.getElementById("categoriesAdminList");
-      box.innerHTML = categoriesData.map((cat, idx) => `
-        <div class="item-box row-flex">
-          <input type="text" class="input-box" value="${escapeAttr(cat.name)}" oninput="categoriesData[${idx}].name = this.value">
-          <button type="button" class="btn-danger-sm" onclick="deleteCategory('${escapeAttr(cat.id)}')">ลบ</button>
-        </div>
-      `).join("");
-    }
-
-    function syncCategorySelects() {
-      const createSel = document.getElementById("postCategorySelect");
-      const filterSel = document.getElementById("filterPostsCategory");
-      const currentFilter = filterSel.value;
-
-      const optionsHTML = categoriesData.map(c =>
-        `<option value="${escapeAttr(c.id)}">${escapeHTML(c.name)}</option>`
-      ).join("");
-
-      createSel.innerHTML = optionsHTML;
-      filterSel.innerHTML = `<option value="ALL">ทุกหมวดหมู่</option>` + optionsHTML;
-      if (currentFilter) {
-        filterSel.value = currentFilter;
-      }
-    }
-
-    async function addCategory() {
-      const nameInput = document.getElementById("newCategoryName");
-      const name = nameInput.value.trim();
-      if (!name) return alert("กรุณากรอกชื่อหมวดหมู่ก่อนค่ะ");
-
-      const docId = `cat_${Date.now()}`;
-      await db.collection(CATS_COL).doc(docId).set({
-        name,
-        order: categoriesData.length
-      });
-      nameInput.value = "";
-      alert("เพิ่มหมวดหมู่เรียบร้อยแล้วค่ะ");
-    }
-
-    async function saveCategoriesOrder() {
-      const batch = db.batch();
-      categoriesData.forEach((cat, idx) => {
-        const ref = db.collection(CATS_COL).doc(cat.id);
-        batch.update(ref, {
-          name: String(cat.name || "").trim() || "หมวดหมู่",
-          order: idx
-        });
-      });
-      await batch.commit();
-      alert("บันทึกหมวดหมู่เรียบร้อยแล้วค่ะ");
-    }
-
-    async function deleteCategory(catId) {
-      if (categoriesData.length <= 1) {
-        return alert("ต้องมีหมวดหมู่เหลืออยู่อย่างน้อย 1 หมวดหมู่ค่ะ");
-      }
-      if (!confirm("ต้องการลบหมวดหมู่นี้ใช่ไหมคะ?")) return;
-      await db.collection(CATS_COL).doc(catId).delete();
-    }
-
     // โพสต์
     function listenPostsAdmin() {
       db.collection(POSTS_COL).onSnapshot(snap => {
@@ -860,7 +752,6 @@
     }
 
     async function createNewPost() {
-      const categoryId = document.getElementById("postCategorySelect").value;
       const title = document.getElementById("postTitleInput").value.trim();
       const price = document.getElementById("postPriceInput").value.trim();
       const rawUrlInput = document.getElementById("postImageInput").value.trim();
@@ -869,7 +760,6 @@
       const finalImageUrl = uploadedImageDataUrl
         || (rawUrlInput.startsWith("[เลือกรูปจากเครื่อง:") ? "" : rawUrlInput);
 
-      if (!categoryId) return alert("กรุณาเลือกหมวดหมู่ค่ะ");
       if (!title || !finalImageUrl) return alert("กรุณากรอกชื่อโพสต์ และเลือกรูปจากเครื่องหรือวางลิงก์รูปภาพค่ะ");
 
       const publishBtn = document.getElementById("publishPostBtn");
@@ -879,7 +769,6 @@
       try {
         const nowSec = Math.floor(Date.now() / 1000);
         await db.collection(POSTS_COL).add({
-          categoryId,
           title,
           price,
           imageUrl: finalImageUrl,
@@ -902,29 +791,20 @@
       }
     }
 
-    function getCategoryNameById(catId) {
-      const found = categoriesData.find(c => c.id === catId);
-      return found ? found.name : catId;
-    }
-
     function renderAdminPostsList() {
       const box = document.getElementById("adminPostsList");
-      const filterVal = document.getElementById("filterPostsCategory").value || "ALL";
-      const rows = filterVal === "ALL"
-        ? postsData
-        : postsData.filter(p => p.categoryId === filterVal);
 
-      if (!rows.length) {
+      if (!postsData.length) {
         box.innerHTML = `<p style="text-align:center; font-size:13px; color:var(--text-sub); padding:16px;">ยังไม่มีโพสต์ค่ะ</p>`;
         return;
       }
 
-      box.innerHTML = rows.map(p => `
+      box.innerHTML = postsData.map(p => `
         <div class="post-admin-card">
           <img class="post-admin-thumb" src="${escapeAttr(p.imageUrl)}" alt="${escapeAttr(p.title)}">
           <div style="flex:1; min-width:0;">
             <div style="font-size:14px; font-weight:700;">${escapeHTML(p.title)}</div>
-            <div style="font-size:12px; color:var(--royal-indigo); font-weight:600;">หมวด: ${escapeHTML(getCategoryNameById(p.categoryId))} | ราคา: ฿${escapeHTML(p.price || "-")}</div>
+            <div style="font-size:12px; color:var(--royal-indigo); font-weight:600;">ราคา: ฿${escapeHTML(p.price || "-")}</div>
             <div style="font-size:12px; color:var(--text-sub); margin-top:3px; white-space:pre-line;">${escapeHTML(p.description || "")}</div>
           </div>
           <button type="button" class="btn-danger-sm" onclick="deletePost('${escapeAttr(p.id)}')">ลบ</button>
