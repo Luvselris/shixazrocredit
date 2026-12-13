@@ -357,77 +357,14 @@
       font-size: 14px;
     }
 
-    .divider-line {
-      border: none;
-      border-top: 1.5px dashed var(--card-border);
-      margin: 18px 0;
-    }
-
-    /* โพสต์ขนาด 1:1 */
-    .posts-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .post-card {
-      background: #ffffff;
-      border: 1.5px solid var(--card-border);
-      border-radius: 18px;
-      overflow: hidden;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(28, 36, 72, 0.06);
-      transition: transform 0.14s ease, border-color 0.14s ease;
-    }
-
-    .post-card:hover {
-      border-color: var(--ice-cyan);
-    }
-
-    .post-card:active {
-      transform: scale(0.97);
-    }
-
-    .post-square-thumb {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      display: block;
-      background: #eef3ff;
-    }
-
-    .post-card-meta {
-      padding: 9px 10px 11px;
-    }
-
-    .post-card-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .post-card-price {
-      margin-top: 3px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--royal-indigo);
-    }
-
-    .empty-posts-box {
+    .empty-box {
       text-align: center;
-      padding: 28px 14px;
+      padding: 24px 14px;
       font-size: 13px;
       color: var(--text-sub);
       background: #f7f9ff;
       border: 1.5px dashed var(--card-border);
       border-radius: 18px;
-    }
-
-    .posts-grid .empty-posts-box {
-      grid-column: 1 / -1;
     }
 
     /* หน้าเครดิตรีวิวลูกค้า (หน้าเดียว) */
@@ -525,101 +462,6 @@
       color: var(--text-main);
       white-space: pre-line;
     }
-
-    /* โมดอลดูรายละเอียดโพสต์แบบเต็มขนาดรูปจริง */
-    .detail-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(18, 23, 52, 0.65);
-      backdrop-filter: blur(5px);
-      z-index: 9999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .detail-modal.open {
-      display: flex;
-    }
-
-    .detail-modal-box {
-      width: 100%;
-      max-width: 420px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: #ffffff;
-      border: 2px solid var(--card-border);
-      border-radius: 24px;
-      padding: 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
-    }
-
-    .detail-modal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .detail-modal-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--navy-deep);
-    }
-
-    .close-modal-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1.5px solid var(--card-border);
-      background: #f4f7ff;
-      color: var(--text-main);
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .actual-image-frame {
-      width: 100%;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1.5px solid var(--card-border);
-      background: #f4f7ff;
-      margin-bottom: 12px;
-    }
-
-    .actual-image-frame img {
-      width: 100%;
-      height: auto;
-      max-width: 100%;
-      display: block;
-    }
-
-    .detail-price-tag {
-      display: inline-block;
-      background: linear-gradient(135deg, #eef3ff, #eaf8ff);
-      border: 1.5px solid var(--card-border);
-      color: var(--royal-indigo);
-      font-size: 16px;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 14px;
-      margin-bottom: 10px;
-    }
-
-    .detail-desc-box {
-      background: #f8faff;
-      border: 1.5px solid #dce5fa;
-      border-radius: 16px;
-      padding: 12px 14px;
-      font-size: 13.5px;
-      line-height: 1.65;
-      color: var(--text-main);
-      white-space: pre-line;
-    }
   </style>
 </head>
 <body>
@@ -674,16 +516,6 @@ open time 08.00-00.00</div>
           </div>
           <div class="contact-list" id="contactLinksList"></div>
         </div>
-
-        <hr class="divider-line">
-
-        <!-- โพสต์ขนาด 1:1 -->
-        <div>
-          <div class="section-label">
-            <span class="section-label-title">โพสต์</span>
-          </div>
-          <div class="posts-grid" id="postsGrid"></div>
-        </div>
       </div>
     </div>
 
@@ -705,23 +537,6 @@ open time 08.00-00.00</div>
     </div>
   </div>
 
-  <!-- โมดอลดูรายละเอียดโพสต์ (แสดงขนาดภาพจริง + ราคา + คำอธิบาย) -->
-  <div class="detail-modal" id="postDetailModal" onclick="closePostModalOnBackdrop(event)">
-    <div class="detail-modal-box">
-      <div class="detail-modal-top">
-        <h2 class="detail-modal-title" id="modalPostTitle">รายละเอียดโพสต์</h2>
-        <button type="button" class="close-modal-btn" onclick="closePostModal()">✕</button>
-      </div>
-
-      <div class="actual-image-frame">
-        <img id="modalPostImage" src="" alt="Post image">
-      </div>
-
-      <div class="detail-price-tag" id="modalPostPrice">฿0</div>
-      <div class="detail-desc-box" id="modalPostDesc"></div>
-    </div>
-  </div>
-
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
@@ -739,12 +554,10 @@ open time 08.00-00.00</div>
     const db = firebase.firestore();
 
     const SITE_DOC = ["shixazro_site", "config"];
-    const POSTS_COL = "shixazro_posts";
     const REVIEWS_COL = "shixazro_reviews";
 
     const CACHE_KEYS = {
       config: "shixazro_cache_config_v1",
-      posts: "shixazro_cache_posts_v1",
       reviews: "shixazro_cache_reviews_v1"
     };
 
@@ -770,7 +583,6 @@ open time 08.00-00.00</div>
       ]
     };
 
-    const DEFAULT_POSTS = [];
     const DEFAULT_REVIEWS = [];
 
     function readCache(key, fallback) {
@@ -791,10 +603,8 @@ open time 08.00-00.00</div>
     }
 
     let currentConfig = readCache(CACHE_KEYS.config, DEFAULT_CONFIG);
-    let postsList = readCache(CACHE_KEYS.posts, DEFAULT_POSTS);
     let reviewsList = readCache(CACHE_KEYS.reviews, DEFAULT_REVIEWS);
 
-    let hasFirebasePosts = false;
     let hasFirebaseReviews = false;
 
     const audioEl = document.getElementById("bgMusic");
@@ -885,35 +695,10 @@ open time 08.00-00.00</div>
       `).join("");
     }
 
-    function formatPrice(val) {
-      const raw = String(val || "").trim();
-      if (!raw) return "";
-      return raw.startsWith("฿") ? raw : `฿${raw}`;
-    }
-
-    function renderPosts() {
-      const gridEl = document.getElementById("postsGrid");
-
-      if (!postsList.length) {
-        gridEl.innerHTML = `<div class="empty-posts-box">ยังไม่มีโพสต์ค่ะ</div>`;
-        return;
-      }
-
-      gridEl.innerHTML = postsList.map((post, idx) => `
-        <div class="post-card" onclick="openPostDetail('${escapeAttr(post.id || String(idx))}')">
-          <img class="post-square-thumb" src="${escapeAttr(post.imageUrl)}" alt="${escapeAttr(post.title)}" loading="eager">
-          <div class="post-card-meta">
-            <div class="post-card-title">${escapeHTML(post.title || "โพสต์")}</div>
-            <div class="post-card-price">${escapeHTML(formatPrice(post.price))}</div>
-          </div>
-        </div>
-      `).join("");
-    }
-
     function renderReviews() {
       const box = document.getElementById("reviewsListBox");
       if (!reviewsList.length) {
-        box.innerHTML = `<div class="empty-posts-box">ยังไม่มีรีวิวเครดิตค่ะ</div>`;
+        box.innerHTML = `<div class="empty-box">ยังไม่มีรีวิวเครดิตค่ะ</div>`;
         return;
       }
 
@@ -971,30 +756,8 @@ open time 08.00-00.00</div>
       }
     }
 
-    function openPostDetail(postId) {
-      const post = postsList.find(p => String(p.id) === String(postId));
-      if (!post) return;
-
-      document.getElementById("modalPostTitle").textContent = post.title || "รายละเอียดโพสต์";
-      document.getElementById("modalPostImage").src = post.imageUrl || "";
-      document.getElementById("modalPostPrice").textContent = formatPrice(post.price) || "-";
-      document.getElementById("modalPostDesc").textContent = post.description || "";
-      document.getElementById("postDetailModal").classList.add("open");
-    }
-
-    function closePostModal() {
-      document.getElementById("postDetailModal").classList.remove("open");
-    }
-
-    function closePostModalOnBackdrop(e) {
-      if (e.target.id === "postDetailModal") {
-        closePostModal();
-      }
-    }
-
     // แสดงข้อมูลจากแคช/เริ่มต้นทันที
     applyShopConfigToDOM(currentConfig);
-    renderPosts();
     renderReviews();
 
     // ซิงก์ข้อมูลร้านค้าจาก Firestore แบบเรียลไทม์และอัปเดตแคชทันที
@@ -1004,19 +767,6 @@ open time 08.00-00.00</div>
       currentConfig = { ...currentConfig, ...d };
       writeCache(CACHE_KEYS.config, currentConfig);
       applyShopConfigToDOM(currentConfig);
-    });
-
-    // ซิงก์โพสต์จาก Firestore แบบเรียลไทม์
-    db.collection(POSTS_COL).onSnapshot({ includeMetadataChanges: true }, snap => {
-      if (!hasFirebasePosts && snap.empty && postsList.length) {
-        renderPosts();
-        return;
-      }
-      hasFirebasePosts = true;
-      postsList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      postsList.sort((a, b) => (b.createdAt?.seconds || b.createdAtSec || 0) - (a.createdAt?.seconds || a.createdAtSec || 0));
-      writeCache(CACHE_KEYS.posts, postsList);
-      renderPosts();
     });
 
     // ซิงก์รีวิวลูกค้าจาก Firestore แบบเรียลไทม์
