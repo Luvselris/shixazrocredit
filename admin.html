@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Admin - shixazro</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --navy-deep: #1e2756;
+      --royal-indigo: #393c8a;
+      --ice-cyan: #58b4e3;
+      --gold-accent: #e5b354;
+      --card-border: #b8c6f2;
+      --text-main: #1c2448;
+      --text-sub: #4b5a8a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Kanit', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(165deg, #f8faff 0%, #e7efff 52%, #dce7fc 100%);
+      color: var(--text-main);
+      padding: 20px 14px 64px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid var(--card-border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(30, 39, 86, 0.14);
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy-deep);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .sub-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--royal-indigo);
+      margin: 14px 0 8px;
+    }
+
+    .tabs-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex-shrink: 0;
+      border: 1.5px solid var(--card-border);
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--royal-indigo), var(--navy-deep));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+    }
+
+    .input-box,
+    .textarea-box,
+    .select-box {
+      width: 100%;
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .input-box:focus,
+    .textarea-box:focus,
+    .select-box:focus {
+      border-color: var(--royal-indigo);
+    }
+
+    .textarea-box {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .upload-picker-box {
+      border: 1.5px dashed var(--royal-indigo);
+      background: #f5f8ff;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+
+    .pick-file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1.5px solid var(--navy-deep);
+      background: #ffffff;
+      color: var(--navy-deep);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pick-file-btn:active {
+      transform: scale(0.98);
+    }
+
+    .upload-status-text {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 6px;
+    }
+
+    .preview-thumb-box {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .preview-thumb-box.show {
+      display: flex;
+    }
+
+    .preview-thumb-box img {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1.5px solid var(--card-border);
+      background: #ffffff;
+    }
+
+    .item-box {
+      border: 1.5px solid var(--card-border);
+      background: #f8faff;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--royal-indigo), var(--navy-deep));
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(30, 39, 86, 0.24);
+      margin-top: 8px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1.5px solid var(--royal-indigo);
+      border-radius: 18px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--royal-indigo);
+      background: #ffffff;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-danger-sm {
+      border: none;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #fee2e2;
+      color: #b91c1c;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .post-admin-card {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      border: 1.5px solid var(--card-border);
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .post-admin-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--card-border);
+      flex-shrink: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- หน้าเข้าสู่ระบบแอดมิน -->
+    <div class="card" id="loginCard">
+      <div class="title">Admin Login - shixazro</div>
+
+      <div class="field-group">
+        <label class="field-label">Email</label>
+        <input type="text" id="loginEmail" class="input-box" placeholder="อีเมลผู้ดูแลระบบ" autocomplete="username">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Password / รหัสผ่าน</label>
+        <input type="password" id="loginPass" class="input-box" placeholder="รหัสผ่าน" autocomplete="current-password">
+      </div>
+
+      <button type="button" class="btn-primary" onclick="loginAdmin()">เข้าสู่ระบบหลังบ้าน</button>
+    </div>
+
+    <!-- แผงควบคุมหลังบ้าน -->
+    <div id="adminPanel" class="hidden">
+      <div class="tabs-row">
+        <button type="button" class="tab-btn active" onclick="switchPanel('shop', this)">1. โปรไฟล์ &amp; ช่องทางติดต่อ</button>
+        <button type="button" class="tab-btn" onclick="switchPanel('categories', this)">2. หมวดหมู่</button>
+        <button type="button" class="tab-btn" onclick="switchPanel('posts', this)">3. โพสต์</button>
+        <button type="button" class="tab-btn" onclick="switchPanel('reviews', this)">4. รีวิวเครดิต</button>
+        <button type="button" class="tab-btn" onclick="switchPanel('adminAcc', this)">5. บัญชีแอดมิน</button>
+      </div>
+
+      <!-- 1. โปรไฟล์ร้าน & ช่องทางติดต่อ (สูงสุด 3 ลิงก์) -->
+      <div class="tab-panel active" id="panel-shop">
+        <div class="card">
+          <div class="title">จัดการโปรไฟล์ร้าน &amp; ช่องทางติดต่อ</div>
+
+          <div class="field-group">
+            <label class="field-label">ชื่อร้าน</label>
+            <input type="text" id="cfgShopName" class="input-box">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">ไบโอร้าน</label>
+            <textarea id="cfgShopBio" class="textarea-box"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">รูปแบนเนอร์ (เลือกรูปจากเครื่อง หรือวางลิงก์)</label>
+            <div class="upload-picker-box">
+              <label for="bannerFileInput" class="pick-file-btn">เลือกรูปแบนเนอร์จากเครื่อง</label>
+              <input type="file" id="bannerFileInput" accept="image/*" style="display:none;" onchange="handleMediaFileSelect(this, 'banner')">
+              <div class="upload-status-text" id="bannerUploadStatus">ใช้ลิงก์ด้านล่างหรือเลือกรูปจากเครื่องได้ค่ะ</div>
+            </div>
+            <input type="text" id="cfgBannerUrl" class="input-box" oninput="clearUploadedMediaIfManual('banner', this.value)">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">รูปโปรไฟล์ (เลือกรูปจากเครื่อง หรือวางลิงก์)</label>
+            <div class="upload-picker-box">
+              <label for="profileFileInput" class="pick-file-btn">เลือกรูปโปรไฟล์จากเครื่อง</label>
+              <input type="file" id="profileFileInput" accept="image/*" style="display:none;" onchange="handleMediaFileSelect(this, 'profile')">
+              <div class="upload-status-text" id="profileUploadStatus">ใช้ลิงก์ด้านล่างหรือเลือกรูปจากเครื่องได้ค่ะ</div>
+            </div>
+            <input type="text" id="cfgProfileUrl" class="input-box" oninput="clearUploadedMediaIfManual('profile', this.value)">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">ลิงก์เพลง (.mp3)</label>
+            <input type="text" id="cfgMusicUrl" class="input-box">
+          </div>
+
+          <div class="sub-title">ช่องทางการติดต่อ (ได้มากสุด 3 ลิงก์)</div>
+          <div id="contactsEditor"></div>
+          <button type="button" class="btn-secondary" id="addContactBtn" onclick="addContactRow()">+ เพิ่มช่องทางติดต่อ (สูงสุด 3 ลิงก์)</button>
+
+          <button type="button" class="btn-primary" onclick="saveShopConfig()">บันทึกข้อมูลร้าน</button>
+        </div>
+      </div>
+
+      <!-- 2. เพิ่ม / ลบ / แก้ไขหมวดหมู่ -->
+      <div class="tab-panel" id="panel-categories">
+        <div class="card">
+          <div class="title">จัดการหมวดหมู่</div>
+
+          <div class="field-group">
+            <label class="field-label">ชื่อหมวดหมู่ใหม่</label>
+            <div class="row-flex">
+              <input type="text" id="newCategoryName" class="input-box" placeholder="เช่น ROV, Identity V">
+              <button type="button" class="btn-primary" style="width:auto; margin-top:0; white-space:nowrap; padding:10px 16px;" onclick="addCategory()">+ เพิ่มหมวดหมู่</button>
+            </div>
+          </div>
+
+          <div id="categoriesAdminList"></div>
+          <button type="button" class="btn-primary" onclick="saveCategoriesOrder()">บันทึกการเรียงลำดับ/แก้ไขหมวดหมู่</button>
+        </div>
+      </div>
+
+      <!-- 3. เพิ่ม / ลบ / แก้ไขโพสต์ (เลือกจากเครื่องได้ + วางลิงก์ได้) -->
+      <div class="tab-panel" id="panel-posts">
+        <div class="card">
+          <div class="title">เพิ่มโพสต์ใหม่ (ขนาด 1:1)</div>
+
+          <div class="field-group">
+            <label class="field-label">เลือกหมวดหมู่</label>
+            <select id="postCategorySelect" class="select-box"></select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">ชื่อโพสต์ / ชื่อผลงาน</label>
+            <input type="text" id="postTitleInput" class="input-box" placeholder="กรอกชื่อโพสต์">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">ราคา (บาท)</label>
+            <input type="text" id="postPriceInput" class="input-box" placeholder="เช่น 99">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">รูปภาพโพสต์ (เลือกรูปจากเครื่อง หรือวางลิงก์)</label>
+            <div class="upload-picker-box">
+              <label for="postFileInput" class="pick-file-btn">เลือกรูปภาพจากเครื่อง</label>
+              <input type="file" id="postFileInput" accept="image/*" style="display:none;" onchange="handleDeviceImageSelect(this)">
+              <div class="upload-status-text" id="uploadImageStatus">ยังไม่ได้เลือกรูปจากเครื่อง (หรือวางลิงก์ด้านล่างได้ค่ะ)</div>
+              <div class="preview-thumb-box" id="postPreviewBox">
+                <img id="postPreviewImg" src="" alt="ตัวอย่างรูปโพสต์">
+                <button type="button" class="btn-danger-sm" onclick="clearSelectedPostImage()">ล้างรูป</button>
+              </div>
+            </div>
+            <input type="text" id="postImageInput" class="input-box" placeholder="https://... (กรอกอัตโนมัติเมื่อเลือกรูปจากเครื่อง หรือวางลิงก์เอง)" oninput="syncManualImageUrl(this.value)">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">คำอธิบาย</label>
+            <textarea id="postDescInput" class="textarea-box" placeholder="กรอกรายละเอียดงานตัดคลิป คิวงาน หรือเงื่อนไข"></textarea>
+          </div>
+
+          <button type="button" class="btn-primary" id="publishPostBtn" onclick="createNewPost()">+ เผยแพร่โพสต์</button>
+        </div>
+
+        <div class="card">
+          <div class="title">รายการโพสต์ทั้งหมด</div>
+          <div class="field-group">
+            <label class="field-label">กรองตามหมวดหมู่</label>
+            <select id="filterPostsCategory" class="select-box" onchange="renderAdminPostsList()"></select>
+          </div>
+          <div id="adminPostsList"></div>
+        </div>
+      </div>
+
+      <!-- 4. จัดการรีวิวเครดิต -->
+      <div class="tab-panel" id="panel-reviews">
+        <div class="card">
+          <div class="title">จัดการรีวิวเครดิต</div>
+
+          <div class="field-group">
+            <label class="field-label">ชื่อผู้รีวิว</label>
+            <input type="text" id="adminReviewAuthor" class="input-box" placeholder="ชื่อลูกค้า">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">ข้อความรีวิว</label>
+            <textarea id="adminReviewComment" class="textarea-box" placeholder="ข้อความรีวิวเครดิต"></textarea>
+          </div>
+
+          <button type="button" class="btn-primary" onclick="adminAddReview()">+ เพิ่มรีวิวเครดิต</button>
+        </div>
+
+        <div class="card">
+          <div class="title">รายการรีวิวทั้งหมด</div>
+          <div id="adminReviewsList"></div>
+        </div>
+      </div>
+
+      <!-- 5. ข้อมูลบัญชีแอดมิน -->
+      <div class="tab-panel" id="panel-adminAcc">
+        <div class="card">
+          <div class="title">ตั้งค่าบัญชีแอดมิน</div>
+          <div class="field-group">
+            <label class="field-label">Email แอดมิน</label>
+            <input type="email" id="accEmailInput" class="input-box">
+          </div>
+          <div class="field-group">
+            <label class="field-label">รหัสผ่านแอดมินใหม่</label>
+            <input type="text" id="accPassInput" class="input-box" placeholder="เว้นว่างหากไม่เปลี่ยน">
+          </div>
+          <button type="button" class="btn-primary" onclick="saveAdminAccount()">บันทึกบัญชีแอดมิน</button>
+          <button type="button" class="btn-secondary" onclick="logoutAdmin()">ออกจากระบบ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
+      authDomain: "butterbear-d2afd.firebaseapp.com",
+      projectId: "butterbear-d2afd",
+      storageBucket: "butterbear-d2afd.firebasestorage.app",
+      messagingSenderId: "721696079994",
+      appId: "1:721696079994:web:e1cf38eb821aae3561bbc3",
+      measurementId: "G-GBTV8DVBR3"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    const SITE_DOC = ["shixazro_site", "config"];
+    const ADMIN_DOC = ["shixazro_site", "admin"];
+    const CATS_COL = "shixazro_categories";
+    const POSTS_COL = "shixazro_posts";
+    const REVIEWS_COL = "shixazro_reviews";
+
+    const _e = "YXBhc2FyYXN1dGhpcmVya0BnbWFpbC5jb20=";
+    const _p = "YXBhc2FyYXN1dGhpcmVyazQyODY=";
+    function _dec(v) { return atob(v); }
+
+    let adminEmail = _dec(_e);
+    let adminPass = _dec(_p);
+
+    let contactsData = [
+      {
+        label: "Line",
+        url: "https://lin.ee/76ZNgiC"
+      },
+      {
+        label: "Instagram",
+        url: "https://www.instagram.com/shixazro?srtk=NGFyeXZhejU5dDNy&utm_source=qr"
+      },
+      {
+        label: "Facebook",
+        url: "https://www.facebook.com/share/1EWFxi1D4k/?mibextid=wwXIfr"
+      }
+    ];
+
+    let categoriesData = [];
+    let postsData = [];
+    let reviewsData = [];
+    let uploadedImageDataUrl = "";
+    let uploadedBannerDataUrl = "";
+    let uploadedProfileDataUrl = "";
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHTML(str).replace(/'/g, "&#39;");
+    }
+
+    db.collection(ADMIN_DOC[0]).doc(ADMIN_DOC[1]).onSnapshot(doc => {
+      if (!doc.exists) return;
+      const d = doc.data();
+      if (d.email) adminEmail = String(d.email).trim().toLowerCase();
+      if (d.password) adminPass = String(d.password).trim();
+    });
+
+    function loginAdmin() {
+      const inputEmail = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const inputPass = document.getElementById("loginPass").value.trim();
+
+      if (inputEmail === adminEmail && inputPass === adminPass) {
+        document.getElementById("loginCard").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+        loadShopConfig();
+        listenCategoriesAdmin();
+        listenPostsAdmin();
+        listenReviewsAdmin();
+        document.getElementById("accEmailInput").value = adminEmail;
+      } else {
+        alert("อีเมลหรือรหัสผ่านไม่ถูกต้องค่ะ");
+      }
+    }
+
+    function logoutAdmin() {
+      document.getElementById("adminPanel").classList.add("hidden");
+      document.getElementById("loginCard").classList.remove("hidden");
+      document.getElementById("loginPass").value = "";
+    }
+
+    function switchPanel(name, btnEl) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      document.getElementById(`panel-${name}`).classList.add("active");
+    }
+
+    // แปลงและย่อรูปจากเครื่องอัตโนมัติให้เหมาะกับการบันทึก
+    function compressImageFileToDataUrl(file, maxSide = 900, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("อ่านไฟล์รูปภาพไม่ได้ค่ะ"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("โหลดรูปภาพไม่สำเร็จค่ะ"));
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height && width > maxSide) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else if (height >= width && height > maxSide) {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve(dataUrl);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleMediaFileSelect(inputEl, target) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+
+      const statusId = target === "banner" ? "bannerUploadStatus" : "profileUploadStatus";
+      const inputId = target === "banner" ? "cfgBannerUrl" : "cfgProfileUrl";
+      const statusEl = document.getElementById(statusId);
+      statusEl.textContent = "กำลังเตรียมรูปภาพจากเครื่อง...";
+
+      try {
+        const compressed = await compressImageFileToDataUrl(file, target === "banner" ? 960 : 520, 0.82);
+        if (target === "banner") {
+          uploadedBannerDataUrl = compressed;
+        } else {
+          uploadedProfileDataUrl = compressed;
+        }
+        document.getElementById(inputId).value = `[เลือกรูปจากเครื่อง: ${file.name}]`;
+        statusEl.textContent = `เลือกรูป "${file.name}" พร้อมบันทึกแล้วค่ะ`;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "เลือกรูปไม่สำเร็จ ลองใหม่อีกครั้งค่ะ";
+      }
+    }
+
+    function clearUploadedMediaIfManual(target, val) {
+      const trimmed = String(val || "").trim();
+      if (!trimmed.startsWith("[เลือกรูปจากเครื่อง:")) {
+        if (target === "banner") {
+          uploadedBannerDataUrl = "";
+          document.getElementById("bannerUploadStatus").textContent = "ใช้ลิงก์ด้านล่างหรือเลือกรูปจากเครื่องได้ค่ะ";
+        } else {
+          uploadedProfileDataUrl = "";
+          document.getElementById("profileUploadStatus").textContent = "ใช้ลิงก์ด้านล่างหรือเลือกรูปจากเครื่องได้ค่ะ";
+        }
+      }
+    }
+
+    function updatePostPreview(src) {
+      const box = document.getElementById("postPreviewBox");
+      const img = document.getElementById("postPreviewImg");
+      if (src) {
+        img.src = src;
+        box.classList.add("show");
+      } else {
+        img.src = "";
+        box.classList.remove("show");
+      }
+    }
+
+    async function handleDeviceImageSelect(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById("uploadImageStatus");
+      statusEl.textContent = "กำลังเตรียมรูปภาพจากเครื่อง...";
+
+      try {
+        const compressed = await compressImageFileToDataUrl(file, 900, 0.82);
+        uploadedImageDataUrl = compressed;
+        document.getElementById("postImageInput").value = `[เลือกรูปจากเครื่อง: ${file.name}]`;
+        updatePostPreview(compressed);
+        statusEl.textContent = `เลือกรูป "${file.name}" พร้อมใช้งานแล้วค่ะ`;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "เลือกรูปไม่สำเร็จ ลองใหม่อีกครั้งค่ะ";
+        alert("ไม่สามารถประมวลผลรูปภาพนี้ได้ค่ะ");
+      }
+    }
+
+    function syncManualImageUrl(val) {
+      const trimmed = String(val || "").trim();
+      if (!trimmed.startsWith("[เลือกรูปจากเครื่อง:")) {
+        uploadedImageDataUrl = "";
+        if (trimmed.startsWith("http") || trimmed.startsWith("data:image")) {
+          updatePostPreview(trimmed);
+          document.getElementById("uploadImageStatus").textContent = "ใช้ลิงก์รูปภาพที่กรอกค่ะ";
+        } else if (!trimmed) {
+          updatePostPreview("");
+          document.getElementById("uploadImageStatus").textContent = "ยังไม่ได้เลือกรูปจากเครื่อง (หรือวางลิงก์ด้านล่างได้ค่ะ)";
+        }
+      }
+    }
+
+    function clearSelectedPostImage() {
+      uploadedImageDataUrl = "";
+      document.getElementById("postFileInput").value = "";
+      document.getElementById("postImageInput").value = "";
+      updatePostPreview("");
+      document.getElementById("uploadImageStatus").textContent = "ยังไม่ได้เลือกรูปจากเครื่อง (หรือวางลิงก์ด้านล่างได้ค่ะ)";
+    }
+
+    function renderContactsEditor() {
+      const wrap = document.getElementById("contactsEditor");
+      contactsData = contactsData.slice(0, 3);
+
+      wrap.innerHTML = contactsData.map((c, idx) => `
+        <div class="item-box">
+          <div class="row-flex" style="margin-bottom:6px;">
+            <strong style="font-size:12.5px; color:var(--royal-indigo); flex:1;">ลิงก์ที่ ${idx + 1}</strong>
+            <button type="button" class="btn-danger-sm" onclick="removeContactRow(${idx})">ลบ</button>
+          </div>
+          <div class="field-group" style="margin-bottom:6px;">
+            <input type="text" class="input-box" value="${escapeAttr(c.label)}" placeholder="ชื่อปุ่มติดต่อ" oninput="contactsData[${idx}].label = this.value">
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <input type="text" class="input-box" value="${escapeAttr(c.url)}" placeholder="https://..." oninput="contactsData[${idx}].url = this.value">
+          </div>
+        </div>
+      `).join("");
+
+      const addBtn = document.getElementById("addContactBtn");
+      addBtn.disabled = contactsData.length >= 3;
+      addBtn.textContent = contactsData.length >= 3
+        ? "ครบจำนวนสูงสุด 3 ลิงก์แล้ว"
+        : `+ เพิ่มช่องทางติดต่อ (${contactsData.length}/3 ลิงก์)`;
+    }
+
+    function addContactRow() {
+      if (contactsData.length >= 3) return;
+      contactsData.push({ label: "", url: "" });
+      renderContactsEditor();
+    }
+
+    function removeContactRow(idx) {
+      contactsData.splice(idx, 1);
+      renderContactsEditor();
+    }
+
+    async function loadShopConfig() {
+      const doc = await db.collection(SITE_DOC[0]).doc(SITE_DOC[1]).get();
+      const d = doc.exists ? doc.data() : {};
+
+      uploadedBannerDataUrl = "";
+      uploadedProfileDataUrl = "";
+
+      document.getElementById("cfgShopName").value = d.shopName || "shixazro";
+      document.getElementById("cfgShopBio").value = d.shopBio || "รับตัดคริป ROV & I dentity v\nเข้ากลุ่มลิ้งค์ กรอบใส ภาพชัด\nopen time 08.00-00.00";
+      document.getElementById("cfgBannerUrl").value = d.bannerUrl || "https://files.catbox.moe/ro8de0.jpeg";
+      document.getElementById("cfgProfileUrl").value = d.profileUrl || "https://files.catbox.moe/87c3c6.jpeg";
+      document.getElementById("cfgMusicUrl").value = d.musicUrl || "https://file.garden/asG8Gt-rqWIpi3II/ssstik.io_1797142346047.mp3";
+
+      if (Array.isArray(d.contacts) && d.contacts.length > 0) {
+        contactsData = d.contacts.slice(0, 3).map(c => ({ label: c.label || "", url: c.url || "" }));
+      }
+      renderContactsEditor();
+    }
+
+    async function saveShopConfig() {
+      const rawBanner = document.getElementById("cfgBannerUrl").value.trim();
+      const rawProfile = document.getElementById("cfgProfileUrl").value.trim();
+      const finalBanner = uploadedBannerDataUrl
+        || (rawBanner.startsWith("[เลือกรูปจากเครื่อง:") ? "https://files.catbox.moe/ro8de0.jpeg" : rawBanner);
+      const finalProfile = uploadedProfileDataUrl
+        || (rawProfile.startsWith("[เลือกรูปจากเครื่อง:") ? "https://files.catbox.moe/87c3c6.jpeg" : rawProfile);
+
+      const cleanContacts = contactsData
+        .slice(0, 3)
+        .map(c => ({ label: String(c.label || "").trim(), url: String(c.url || "").trim() }))
+        .filter(c => c.label && c.url);
+
+      const payload = {
+        shopName: document.getElementById("cfgShopName").value.trim() || "shixazro",
+        shopBio: document.getElementById("cfgShopBio").value,
+        bannerUrl: finalBanner,
+        profileUrl: finalProfile,
+        musicUrl: document.getElementById("cfgMusicUrl").value.trim(),
+        contacts: cleanContacts,
+        updatedAtSec: Math.floor(Date.now() / 1000),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      await db.collection(SITE_DOC[0]).doc(SITE_DOC[1]).set(payload, { merge: true });
+      alert("บันทึกข้อมูลร้านเรียบร้อยแล้วค่ะ");
+    }
+
+    // หมวดหมู่
+    function listenCategoriesAdmin() {
+      db.collection(CATS_COL).orderBy("order", "asc").onSnapshot(async snap => {
+        if (snap.empty) {
+          await db.collection(CATS_COL).doc("rov_edit").set({ name: "ROV", order: 0 });
+          await db.collection(CATS_COL).doc("idv_edit").set({ name: "Identity V", order: 1 });
+          return;
+        }
+        categoriesData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderCategoriesAdminList();
+        syncCategorySelects();
+      });
+    }
+
+    function renderCategoriesAdminList() {
+      const box = document.getElementById("categoriesAdminList");
+      box.innerHTML = categoriesData.map((cat, idx) => `
+        <div class="item-box row-flex">
+          <input type="text" class="input-box" value="${escapeAttr(cat.name)}" oninput="categoriesData[${idx}].name = this.value">
+          <button type="button" class="btn-danger-sm" onclick="deleteCategory('${escapeAttr(cat.id)}')">ลบ</button>
+        </div>
+      `).join("");
+    }
+
+    function syncCategorySelects() {
+      const createSel = document.getElementById("postCategorySelect");
+      const filterSel = document.getElementById("filterPostsCategory");
+      const currentFilter = filterSel.value;
+
+      const optionsHTML = categoriesData.map(c =>
+        `<option value="${escapeAttr(c.id)}">${escapeHTML(c.name)}</option>`
+      ).join("");
+
+      createSel.innerHTML = optionsHTML;
+      filterSel.innerHTML = `<option value="ALL">ทุกหมวดหมู่</option>` + optionsHTML;
+      if (currentFilter) {
+        filterSel.value = currentFilter;
+      }
+    }
+
+    async function addCategory() {
+      const nameInput = document.getElementById("newCategoryName");
+      const name = nameInput.value.trim();
+      if (!name) return alert("กรุณากรอกชื่อหมวดหมู่ก่อนค่ะ");
+
+      const docId = `cat_${Date.now()}`;
+      await db.collection(CATS_COL).doc(docId).set({
+        name,
+        order: categoriesData.length
+      });
+      nameInput.value = "";
+      alert("เพิ่มหมวดหมู่เรียบร้อยแล้วค่ะ");
+    }
+
+    async function saveCategoriesOrder() {
+      const batch = db.batch();
+      categoriesData.forEach((cat, idx) => {
+        const ref = db.collection(CATS_COL).doc(cat.id);
+        batch.update(ref, {
+          name: String(cat.name || "").trim() || "หมวดหมู่",
+          order: idx
+        });
+      });
+      await batch.commit();
+      alert("บันทึกหมวดหมู่เรียบร้อยแล้วค่ะ");
+    }
+
+    async function deleteCategory(catId) {
+      if (categoriesData.length <= 1) {
+        return alert("ต้องมีหมวดหมู่เหลืออยู่อย่างน้อย 1 หมวดหมู่ค่ะ");
+      }
+      if (!confirm("ต้องการลบหมวดหมู่นี้ใช่ไหมคะ?")) return;
+      await db.collection(CATS_COL).doc(catId).delete();
+    }
+
+    // โพสต์
+    function listenPostsAdmin() {
+      db.collection(POSTS_COL).onSnapshot(snap => {
+        postsData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        postsData.sort((a, b) => (b.createdAt?.seconds || b.createdAtSec || 0) - (a.createdAt?.seconds || a.createdAtSec || 0));
+        renderAdminPostsList();
+      });
+    }
+
+    async function createNewPost() {
+      const categoryId = document.getElementById("postCategorySelect").value;
+      const title = document.getElementById("postTitleInput").value.trim();
+      const price = document.getElementById("postPriceInput").value.trim();
+      const rawUrlInput = document.getElementById("postImageInput").value.trim();
+      const description = document.getElementById("postDescInput").value.trim();
+
+      const finalImageUrl = uploadedImageDataUrl
+        || (rawUrlInput.startsWith("[เลือกรูปจากเครื่อง:") ? "" : rawUrlInput);
+
+      if (!categoryId) return alert("กรุณาเลือกหมวดหมู่ค่ะ");
+      if (!title || !finalImageUrl) return alert("กรุณากรอกชื่อโพสต์ และเลือกรูปจากเครื่องหรือวางลิงก์รูปภาพค่ะ");
+
+      const publishBtn = document.getElementById("publishPostBtn");
+      publishBtn.disabled = true;
+      publishBtn.textContent = "กำลังเผยแพร่โพสต์...";
+
+      try {
+        const nowSec = Math.floor(Date.now() / 1000);
+        await db.collection(POSTS_COL).add({
+          categoryId,
+          title,
+          price,
+          imageUrl: finalImageUrl,
+          description,
+          createdAtSec: nowSec,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        document.getElementById("postTitleInput").value = "";
+        document.getElementById("postPriceInput").value = "";
+        document.getElementById("postDescInput").value = "";
+        clearSelectedPostImage();
+        alert("เผยแพร่โพสต์เรียบร้อยแล้วค่ะ");
+      } catch (err) {
+        console.error(err);
+        alert("เผยแพร่โพสต์ไม่สำเร็จ กรุณาลองใหม่ค่ะ");
+      } finally {
+        publishBtn.disabled = false;
+        publishBtn.textContent = "+ เผยแพร่โพสต์";
+      }
+    }
+
+    function getCategoryNameById(catId) {
+      const found = categoriesData.find(c => c.id === catId);
+      return found ? found.name : catId;
+    }
+
+    function renderAdminPostsList() {
+      const box = document.getElementById("adminPostsList");
+      const filterVal = document.getElementById("filterPostsCategory").value || "ALL";
+      const rows = filterVal === "ALL"
+        ? postsData
+        : postsData.filter(p => p.categoryId === filterVal);
+
+      if (!rows.length) {
+        box.innerHTML = `<p style="text-align:center; font-size:13px; color:var(--text-sub); padding:16px;">ยังไม่มีโพสต์ค่ะ</p>`;
+        return;
+      }
+
+      box.innerHTML = rows.map(p => `
+        <div class="post-admin-card">
+          <img class="post-admin-thumb" src="${escapeAttr(p.imageUrl)}" alt="${escapeAttr(p.title)}">
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:14px; font-weight:700;">${escapeHTML(p.title)}</div>
+            <div style="font-size:12px; color:var(--royal-indigo); font-weight:600;">หมวด: ${escapeHTML(getCategoryNameById(p.categoryId))} | ราคา: ฿${escapeHTML(p.price || "-")}</div>
+            <div style="font-size:12px; color:var(--text-sub); margin-top:3px; white-space:pre-line;">${escapeHTML(p.description || "")}</div>
+          </div>
+          <button type="button" class="btn-danger-sm" onclick="deletePost('${escapeAttr(p.id)}')">ลบ</button>
+        </div>
+      `).join("");
+    }
+
+    async function deletePost(postId) {
+      if (!confirm("ต้องการลบโพสต์นี้ใช่ไหมคะ?")) return;
+      await db.collection(POSTS_COL).doc(postId).delete();
+    }
+
+    // จัดการรีวิวเครดิต
+    function listenReviewsAdmin() {
+      db.collection(REVIEWS_COL).onSnapshot(snap => {
+        reviewsData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        reviewsData.sort((a, b) => (b.createdAt?.seconds || b.createdAtSec || 0) - (a.createdAt?.seconds || a.createdAtSec || 0));
+        renderAdminReviewsList();
+      });
+    }
+
+    async function adminAddReview() {
+      const author = document.getElementById("adminReviewAuthor").value.trim() || "ลูกค้า";
+      const comment = document.getElementById("adminReviewComment").value.trim();
+
+      if (!comment) return alert("กรุณากรอกข้อความรีวิวก่อนค่ะ");
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      await db.collection(REVIEWS_COL).add({
+        author,
+        comment,
+        createdAtSec: nowSec,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      document.getElementById("adminReviewAuthor").value = "";
+      document.getElementById("adminReviewComment").value = "";
+      alert("เพิ่มรีวิวเรียบร้อยแล้วค่ะ");
+    }
+
+    function renderAdminReviewsList() {
+      const box = document.getElementById("adminReviewsList");
+      if (!reviewsData.length) {
+        box.innerHTML = `<p style="text-align:center; font-size:13px; color:var(--text-sub); padding:16px;">ยังไม่มีรีวิวในระบบค่ะ</p>`;
+        return;
+      }
+
+      box.innerHTML = reviewsData.map(r => `
+        <div class="item-box" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div>
+            <strong style="font-size:13.5px; color:var(--navy-deep);">${escapeHTML(r.author || "ลูกค้า")}</strong>
+            <div style="font-size:12.5px; color:var(--text-main); margin-top:4px; white-space:pre-line;">${escapeHTML(r.comment || "")}</div>
+          </div>
+          <button type="button" class="btn-danger-sm" onclick="deleteReview('${escapeAttr(r.id)}')">ลบ</button>
+        </div>
+      `).join("");
+    }
+
+    async function deleteReview(reviewId) {
+      if (!confirm("ต้องการลบรีวิวนี้ใช่ไหมคะ?")) return;
+      await db.collection(REVIEWS_COL).doc(reviewId).delete();
+    }
+
+    async function saveAdminAccount() {
+      const nextEmail = document.getElementById("accEmailInput").value.trim().toLowerCase();
+      const nextPass = document.getElementById("accPassInput").value.trim();
+
+      if (!nextEmail) return alert("กรุณากรอกอีเมลแอดมินค่ะ");
+
+      const payload = { email: nextEmail };
+      if (nextPass) {
+        payload.password = nextPass;
+      }
+
+      await db.collection(ADMIN_DOC[0]).doc(ADMIN_DOC[1]).set(payload, { merge: true });
+      adminEmail = nextEmail;
+      if (nextPass) adminPass = nextPass;
+      document.getElementById("accPassInput").value = "";
+      alert("อัปเดตบัญชีแอดมินเรียบร้อยแล้วค่ะ");
+    }
+  </script>
+</body>
+</html>
